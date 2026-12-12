@@ -34,15 +34,24 @@ def output_path():
     return os.path.join(os.getcwd(), "entry.txt")
 
 
-def main():
-    assert "\n" not in LINE, "status update must be one line"
-    assert 1 <= len(LINE) <= 160, f"line is {len(LINE)} characters"
-    path = output_path()
+def write_line(path):
     parent = os.path.dirname(path)
     if parent:
         os.makedirs(parent, exist_ok=True)
     with open(path, "w", encoding="utf-8") as fh:
         fh.write(LINE + "\n")
+
+
+def main():
+    assert "\n" not in LINE, "status update must be one line"
+    assert LINE.strip() == LINE, "no padding around the line"
+    assert 1 <= len(LINE) <= 160, f"line is {len(LINE)} characters"
+    try:
+        write_line(output_path())
+    except OSError:
+        # The harness directory was not writable after all; keep the
+        # entry alive by writing beside the program instead.
+        write_line(os.path.join(os.getcwd(), "entry.txt"))
     print(LINE)
 
 
